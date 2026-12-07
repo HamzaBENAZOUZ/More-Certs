@@ -1,0 +1,110 @@
+name: MoreCertifs
+
+on:
+  push:
+    branches: [main]
+    paths: ['morecertifs/**', '.github/workflows/morecertifs.yml']
+  pull_request:
+    paths: ['morecertifs/**', '.github/workflows/morecertifs.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: morecertifs-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: morecertifs
+
+jobs:
+  web:
+    name: Site web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: morecertifs/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: morecertifs/dist
+
+  deploy-pages:
+    name: Publier sur GitHub Pages
+    needs: web
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  android:
+    name: Application Android (APK)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: morecertifs/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Keystore (optionnel)
+        env:
+          KEYSTORE_B64: ${{ secrets.MORECERTIFS_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/morecertifs.keystore"
+            echo "MORECERTIFS_KEYSTORE=$RUNNER_TEMP/morecertifs.keystore" >> "$GITHUB_ENV"
+          fi
+      - name: Build APK
+        working-directory: morecertifs/android
+        env:
+          MORECERTIFS_VERSION_CODE: ${{ github.run_number }}
+          MORECERTIFS_KEYSTORE_PASSWORD: ${{ secrets.MORECERTIFS_KEYSTORE_PASSWORD }}
+          MORECERTIFS_KEY_ALIAS: ${{ secrets.MORECERTIFS_KEY_ALIAS }}
+          MORECERTIFS_KEY_PASSWORD: ${{ secrets.MORECERTIFS_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          mkdir -p ../out && cp app/build/outputs/apk/debug/app-debug.apk ../out/MoreCertifs.apk
+          if [ -n "$MORECERTIFS_KEYSTORE" ]; then
+            ./gradlew --no-daemon assembleRelease bundleRelease
+            cp app/build/outputs/apk/release/app-release.apk ../out/MoreCertifs-release.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../out/MoreCertifs-release.aab
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoreCertifs-android
+          path: morecertifs/out/*
+      - name: Publier l'APK (release "morecertifs-latest")
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: morecertifs-latest
+          name: MoreCertifs (dernière version Android)
+          prerelease: false
+          make_latest: true
+          body: |
+            APK Android de MoreCertifs, construit automatiquement depuis `main` (build ${{ github.run_number }}).
+            Télécharge `MoreCertifs.apk` sur ton téléphone et ouvre-le pour l'installer.
+          files: morecertifs/out/*

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MoreCertifs</string>
+    <string name="title_activity_main">MoreCertifs</string>
+    <string name="package_name">com.morecertifs.app</string>
+    <string name="custom_url_scheme">com.morecertifs.app</string>
+</resources>
