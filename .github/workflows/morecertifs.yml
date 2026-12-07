@@ -64,7 +64,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Android SDK (préinstallé sur le runner)
+        run: |
+          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -1)
+          echo "Using $SDKM"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" --install "platforms;android-37" "build-tools;37.0.0" > /dev/null || echo "Gradle téléchargera les composants manquants"
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
