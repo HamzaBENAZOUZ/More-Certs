@@ -29,6 +29,12 @@
         </provider>
     </application>
 
+    <!-- Android 11+: lets MoreCertifs see and launch LibreTube -->
+    <queries>
+        <package android:name="com.github.libretube" />
+        <package android:name="com.github.libretube.debug" />
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

@@ -73,3 +73,13 @@ Le site sera alors publié à chaque push sur `main`.
 
 Dans Supabase (Authentication → URL Configuration), ajouter l'URL du site aux *Redirect URLs*
 pour que les liens de confirmation et de réinitialisation de mot de passe reviennent sur MoreCertifs.
+
+## Lecture des vidéos avec LibreTube
+
+Le bouton **▶ Vidéo** ouvre un menu :
+
+- **Lire dans LibreTube** : lance la vidéo dans LibreTube ([fork](https://github.com/HamzaBENAZOUZ/LibreTube), paquet `com.github.libretube` ou `com.github.libretube.debug`).
+- **Télécharger la vidéo** (appli Android) : ouvre la fenêtre de téléchargement de LibreTube (qualité, audio, langue des sous-titres).
+- **Configurer et activer les sous-titres** (appli Android) : ouvre les réglages de LibreTube. Choisir *Lecteur → Langue des sous-titres par défaut* active les sous-titres automatiquement à chaque lecture.
+
+Côté Android, c'est le plugin natif `LibreTubePlugin.java` (intents vers `RouterActivity`, `DownloadActivity`, `SettingsActivity`). Sur le site ouvert dans Chrome Android, un lien `intent://` ouvre LibreTube (repli YouTube). Sur ordinateur, la vidéo s'ouvre sur YouTube.
