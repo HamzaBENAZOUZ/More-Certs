@@ -1,0 +1,7 @@
+{
+  "appId": "com.morecertifs.app",
+  "appName": "MoreCertifs",
+  "webDir": "dist",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}
