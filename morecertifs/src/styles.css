@@ -142,3 +142,13 @@ textarea { resize: vertical; }
   .res-actions { margin-left: 2.35rem; }
   .hero { padding-top: 1rem; }
 }
+
+/* Video sheet (LibreTube) */
+.sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(2,6,23,.55); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 520px; background: var(--surface); color: var(--text); border-radius: 18px 18px 0 0; padding: .75rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); display: grid; gap: .65rem; box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
+.sheet h2 { font-size: 1.1rem; margin: .25rem 0; }
+.sheet-grip { width: 40px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto .25rem; }
+.btn.block { width: 100%; justify-content: center; padding: .8rem 1rem; white-space: normal; text-align: center; flex-wrap: wrap; }
+.btn.block small { color: inherit; opacity: .7; font-weight: 400; }
+.sheet .link { justify-self: center; }
+@media (min-width: 640px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 18px; } }

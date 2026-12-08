@@ -3,7 +3,10 @@ import {
   state, supabase, loadCatalog, initAuth, onChange, fileUrls, toggleDone, setManyDone, toggleFavorite,
   saveNote, certProgress, trackable, signIn, signUp, signOut, resetPassword,
 } from './store.js';
-import { openExternal, setupNative } from './native.js';
+import {
+  openExternal, setupNative, libreTubeMode, libreTubePlay, libreTubeDownload, libreTubeSettings,
+  LIBRETUBE_FORK, LIBRETUBE_RELEASES,
+} from './native.js';
 
 const app = document.getElementById('app');
 const ui = { query: '', provider: 'Tous', kind: 'all', sort: 'default' };
@@ -110,7 +113,7 @@ function renderCert(id) {
       ${progressBar(p)}
       <div class="actions">
         ${next ? `<button class="btn primary" data-open="${esc(next.id)}">${p.done ? 'Continuer' : 'Commencer'} : ${esc(next.title)}</button>` : p.total ? '<span class="btn ghost">🎉 Parcours terminé</span>' : ''}
-        ${c.youtube_urls.map((u, i) => `<button class="btn" data-ext="${esc(u)}">▶ Vidéo${c.youtube_urls.length > 1 ? ` ${i + 1}` : ''} YouTube</button>`).join('')}
+        ${c.youtube_urls.map((u, i) => `<button class="btn" data-video="${esc(u)}" data-part="${c.youtube_urls.length > 1 ? i + 1 : ''}">▶ Vidéo${c.youtube_urls.length > 1 ? ` ${i + 1}` : ''}</button>`).join('')}
         <button class="btn" data-ext="${esc(c.folder_url)}">Dossier GitHub</button>
         <button class="btn${fav ? ' on' : ''}" data-fav="${esc(c.id)}">${fav ? '★ Favori' : '☆ Favori'}</button>
       </div>
@@ -254,10 +257,69 @@ function render() {
   render.last = h;
 }
 
+// ---------------- Vidéo : LibreTube ----------------
+const SUBS_HELP = `Dans LibreTube : <b>Paramètres → Lecteur → Langue des sous-titres par défaut</b>.
+  Choisis une langue (ex. Français ou English) : les sous-titres s'activeront tout seuls à chaque lecture.
+  Pendant la lecture, l'icône <b>CC</b> permet de les changer ou de les couper, et « Style des sous-titres » règle la taille.`;
+
+async function openVideoSheet(url, title) {
+  const mode = await libreTubeMode();
+  if (mode === 'desktop') { openExternal(url); return; }
+  closeSheet();
+  const sheet = document.createElement('div');
+  sheet.className = 'sheet-backdrop';
+  sheet.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Vidéo">
+    <div class="sheet-grip"></div>
+    <h2>${esc(title)}</h2>
+    ${mode === 'missing' ? `
+      <p class="hint">LibreTube n'est pas installé sur ce téléphone. Installe-le (ou ta version de <a href="#" data-sheet-ext="${LIBRETUBE_FORK}">ton fork</a>), puis reviens ici.</p>
+      <button class="btn primary block" data-sheet-ext="${LIBRETUBE_RELEASES}">⬇ Installer LibreTube</button>
+      <button class="btn block" data-sheet-ext="${esc(url)}">Ouvrir sur YouTube en attendant</button>`
+    : `
+      <button class="btn primary block" data-lt="play">▶ Lire dans LibreTube</button>
+      ${mode === 'app' ? `
+        <button class="btn block" data-lt="download">⬇ Télécharger la vidéo <small>(qualité, audio et sous-titres au choix)</small></button>
+        <button class="btn block" data-lt="subs">💬 Configurer et activer les sous-titres</button>
+        <p class="hint sheet-help" hidden>${SUBS_HELP}</p>`
+      : `<p class="hint">Le téléchargement et les sous-titres se règlent depuis l'appli Android MoreCertifs.</p>`}
+      <button class="link" data-sheet-ext="${esc(url)}">Ouvrir plutôt sur YouTube</button>`}
+    <p class="hint" data-sheet-msg role="status"></p>
+  </div>`;
+  document.body.appendChild(sheet);
+  const msg = sheet.querySelector('[data-sheet-msg]');
+  sheet.addEventListener('click', async (e) => {
+    if (e.target === sheet) { closeSheet(); return; }
+    const ext = e.target.closest('[data-sheet-ext]');
+    if (ext) { e.preventDefault(); openExternal(ext.dataset.sheetExt); return; }
+    const b = e.target.closest('[data-lt]');
+    if (!b) return;
+    try {
+      if (b.dataset.lt === 'play') { await libreTubePlay(url); closeSheet(); }
+      if (b.dataset.lt === 'download') { await libreTubeDownload(url); msg.textContent = 'Choisis la qualité et la langue des sous-titres dans LibreTube.'; }
+      if (b.dataset.lt === 'subs') {
+        sheet.querySelector('.sheet-help').hidden = false;
+        await libreTubeSettings();
+      }
+    } catch (err) {
+      msg.textContent = err?.code === 'NOT_INSTALLED' ? "LibreTube n'est pas installé." : `Erreur : ${err?.message || err}`;
+    }
+  });
+}
+function closeSheet() { document.querySelector('.sheet-backdrop')?.remove(); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+window.addEventListener('hashchange', closeSheet);
+
 // global delegated handlers
 app.addEventListener('click', (e) => {
   const fav = e.target.closest('[data-fav]');
   if (fav) { e.preventDefault(); e.stopPropagation(); toggleFavorite(fav.dataset.fav); return; }
+  const vid = e.target.closest('[data-video]');
+  if (vid) {
+    e.preventDefault();
+    const c = state.byId.get(decodeURIComponent((location.hash || '').slice(4)));
+    openVideoSheet(vid.dataset.video, `${c ? c.code || c.title : 'Vidéo'}${vid.dataset.part ? ` · partie ${vid.dataset.part}` : ''}`);
+    return;
+  }
   const ext = e.target.closest('[data-ext]');
   if (ext) { e.preventDefault(); openExternal(ext.dataset.ext); }
 });
