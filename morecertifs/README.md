@@ -15,8 +15,8 @@ Site web et application Android pour réviser les certifications de ce dépôt
 | Front (Vite, JavaScript sans framework) | `src/`, `index.html` |
 | Application Android (Capacitor) | `android/` |
 | Base de données | Supabase, projet existant **cissp**, tables préfixées `mc_` |
-| Schéma | `supabase/migrations/20261207000000_morecertifs_init.sql` |
-| Catalogue (données) | `scripts/generate_catalog.py` → `public/catalog.json` + `supabase/seed.sql` |
+| Schéma | déjà appliqué dans Supabase (aucun fichier SQL dans le dépôt) |
+| Catalogue (données) | `scripts/generate_catalog.py` → `public/catalog.json` (+ `supabase/seed.sql` généré localement, non versionné) |
 | CI | `.github/workflows/morecertifs.yml` (site sur GitHub Pages + APK) |
 
 ### Tables Supabase
@@ -46,7 +46,7 @@ Node 24 est requis par la CLI Capacitor.
 ## Ajouter ou mettre à jour une certification
 
 1. Ajouter le dossier du cours à la racine du dépôt (même structure que les autres, avec son README).
-2. `npm run catalog` regénère `public/catalog.json` et `supabase/seed.sql`.
+2. `npm run catalog` regénère `public/catalog.json` et `supabase/seed.sql` (ce dernier reste en local, il est ignoré par git).
 3. Exécuter `supabase/seed.sql` dans l'éditeur SQL de Supabase (chaque bloc est idempotent : upsert + suppression des fichiers disparus).
 
 ## Application Android

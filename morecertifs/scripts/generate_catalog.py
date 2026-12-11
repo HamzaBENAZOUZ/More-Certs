@@ -372,6 +372,7 @@ on conflict (id) do update set certification_id=excluded.certification_id, posit
     cids = ",".join(sql_lit(c["id"]) for c in certs)
     out.append(f"delete from public.mc_certifications where id not in ({cids});")
     os.makedirs(os.path.dirname(OUT_SQL), exist_ok=True)
+    os.makedirs(os.path.dirname(OUT_SQL), exist_ok=True)
     with open(OUT_SQL, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out) + "\n")
 
