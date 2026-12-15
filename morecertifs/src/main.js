@@ -4,7 +4,7 @@ import {
   saveNote, certProgress, trackable, signIn, signUp, signOut, resetPassword,
 } from './store.js';
 import {
-  openExternal, setupNative, libreTubeMode, libreTubePlay, libreTubeDownload, libreTubeSettings,
+  openExternal, setupNative, libreTubeMode, libreTubePlay, libreTubeDownload, libreTubeSettings, captionStyleSettings,
   LIBRETUBE_FORK, LIBRETUBE_RELEASES,
 } from './native.js';
 
@@ -260,7 +260,12 @@ function render() {
 // ---------------- Vidéo : LibreTube ----------------
 const SUBS_HELP = `Dans LibreTube : <b>Paramètres → Lecteur → Langue des sous-titres par défaut</b>.
   Choisis une langue (ex. Français ou English) : les sous-titres s'activeront tout seuls à chaque lecture.
-  Pendant la lecture, l'icône <b>CC</b> permet de les changer ou de les couper, et « Style des sous-titres » règle la taille.`;
+  Pendant la lecture, l'icône <b>CC</b> permet de les changer ou de les couper.
+  Taille : <b>Paramètres → Lecteur → Taille des sous-titres</b>.`;
+const SUBS_COLOR_HELP = `LibreTube reprend le style de sous-titres d'Android. Dans l'écran qui s'ouvre, active
+  <b>Afficher les sous-titres</b>, puis choisis <b>Style : Blanc sur noir</b> ou <b>Jaune sur noir</b>
+  (ou « Personnalisé » pour une couleur de fond opaque). Dans LibreTube, laisse
+  <b>Paramètres → Lecteur → Style de légende du système</b> activé.`;
 
 // Ordinateur : lecteur YouTube intégré, sous-titres activés d'office.
 const YT_SUBS_HELP = `Sous-titres illisibles (blancs sur fond blanc) ? Dans le lecteur :
@@ -321,7 +326,9 @@ async function openVideoSheet(url, title) {
       ${mode === 'app' ? `
         <button class="btn block" data-lt="download">⬇ Télécharger la vidéo <small>(qualité, audio et sous-titres au choix)</small></button>
         <button class="btn block" data-lt="subs">💬 Configurer et activer les sous-titres</button>
-        <p class="hint sheet-help" hidden>${SUBS_HELP}</p>`
+        <p class="hint sheet-help" hidden>${SUBS_HELP}</p>
+        <button class="btn block" data-lt="color">🎨 Couleur des sous-titres <small>(texte et fond, pour les vidéos à fond blanc)</small></button>
+        <p class="hint sheet-color-help" hidden>${SUBS_COLOR_HELP}</p>`
       : `<button class="btn block" data-sheet-player>▶ Lire ici, dans le navigateur</button>
         <p class="hint">Le téléchargement et les sous-titres se règlent depuis l'appli Android MoreCertifs.</p>`}
       <button class="link" data-sheet-ext="${esc(url)}">Ouvrir plutôt sur YouTube</button>`}
@@ -342,6 +349,10 @@ async function openVideoSheet(url, title) {
       if (b.dataset.lt === 'subs') {
         sheet.querySelector('.sheet-help').hidden = false;
         await libreTubeSettings();
+      }
+      if (b.dataset.lt === 'color') {
+        sheet.querySelector('.sheet-color-help').hidden = false;
+        await captionStyleSettings();
       }
     } catch (err) {
       msg.textContent = err?.code === 'NOT_INSTALLED' ? "LibreTube n'est pas installé." : `Erreur : ${err?.message || err}`;

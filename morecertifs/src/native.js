@@ -48,3 +48,4 @@ export async function libreTubePlay(url) {
 }
 export const libreTubeDownload = (url) => LibreTubeNative.download({ url });
 export const libreTubeSettings = () => LibreTubeNative.openSettings();
+export const captionStyleSettings = () => LibreTubeNative.openCaptionStyle();
