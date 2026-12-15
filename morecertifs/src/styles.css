@@ -152,3 +152,10 @@ textarea { resize: vertical; }
 .btn.block small { color: inherit; opacity: .7; font-weight: 400; }
 .sheet .link { justify-self: center; }
 @media (min-width: 640px) { .sheet-backdrop { align-items: center; } .sheet { border-radius: 18px; } }
+.sheet.sheet-player { max-width: 960px; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.sheet-head .link { font-size: 1.2rem; }
+.player { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; }
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.subs-tip summary { cursor: pointer; font-weight: 600; }
+.subs-tip p { margin: .4rem 0 0; }

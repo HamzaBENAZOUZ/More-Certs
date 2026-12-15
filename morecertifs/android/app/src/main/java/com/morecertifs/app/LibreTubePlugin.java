@@ -5,6 +5,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.provider.Settings;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -17,6 +18,8 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *  - RouterActivity  : ACTION_VIEW on a YouTube URL -> plays the video
  *  - DownloadActivity: ACTION_SEND text/plain       -> download dialog (quality, audio, subtitles)
  *  - SettingsActivity: settings, where Player -> default subtitle language turns captions on
+ * Caption colours: LibreTube uses Android's system caption style
+ * (Accessibility -> Caption preferences), opened by openCaptionStyle().
  */
 @CapacitorPlugin(name = "LibreTube")
 public class LibreTubePlugin extends Plugin {
@@ -68,6 +71,19 @@ public class LibreTubePlugin extends Plugin {
     @PluginMethod
     public void openSettings(PluginCall call) {
         launch(call, new Intent(Intent.ACTION_MAIN), "SettingsActivity");
+    }
+
+    /** Android caption preferences: text and background colour used by LibreTube's subtitles. */
+    @PluginMethod
+    public void openCaptionStyle(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_CAPTIONING_SETTINGS);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getActivity().startActivity(i);
+            call.resolve();
+        } catch (ActivityNotFoundException e) {
+            call.reject("Réglages des sous-titres introuvables sur ce téléphone", "LAUNCH_FAILED");
+        }
     }
 
     private void launch(PluginCall call, Intent intent, String activity) {
