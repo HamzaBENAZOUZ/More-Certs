@@ -124,6 +124,7 @@ textarea { resize: vertical; }
 .exams span { color: var(--muted); font-size: .9rem; }
 
 .footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1.5rem 1rem 2rem; }
+body[data-route="login"] .footer-source { display: none; }
 .tabbar { display: none; }
 
 @media (max-width: 860px) {
