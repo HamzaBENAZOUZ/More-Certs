@@ -203,8 +203,8 @@ function renderLogin() {
     return;
   }
   app.innerHTML = `<section class="panel">
-    <h1>Connexion</h1>
-    <p class="hint">Crée un compte pour retrouver ta progression sur le site et sur l'appli Android.</p>
+    <h1>Connexion à MoreCertifs</h1>
+    <p class="hint">MoreCertifs sert à réviser des certifications et à suivre ta progression. Ton mot de passe sert uniquement à ce compte.</p>
     <form id="auth">
       <label>E-mail <input type="email" name="email" required autocomplete="email" /></label>
       <label>Mot de passe <input type="password" name="password" minlength="6" required autocomplete="current-password" /></label>
@@ -243,11 +243,14 @@ function renderLogin() {
 }
 
 // ---------------- Router ----------------
+const DEFAULT_TITLE = document.title;
 function render() {
   const h = location.hash || '#/';
   const route = h.startsWith('#/c/') ? 'cert' : h.startsWith('#/me') ? 'me' : h.startsWith('#/login') ? 'login' : 'home';
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === route));
   document.querySelectorAll('[data-nav="login"]').forEach((a) => { a.lastChild.textContent = state.user ? (a.closest('.tabbar') ? 'Compte' : 'Mon compte') : (a.closest('.tabbar') ? 'Compte' : 'Connexion'); });
+  document.title = route !== 'login' ? DEFAULT_TITLE : state.user ? 'Mon compte MoreCertifs' : 'Connexion à MoreCertifs';
+  document.body.dataset.route = route;
   const scroll = window.scrollY;
   if (route === 'cert') renderCert(decodeURIComponent(h.slice(4)));
   else if (route === 'me') renderMe();
